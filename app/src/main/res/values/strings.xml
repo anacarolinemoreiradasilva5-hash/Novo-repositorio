@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">NoctisRP</string>
+    <string name="default_web_client_id" translatable="false">placeholder.apps.googleusercontent.com</string>
 </resources>
