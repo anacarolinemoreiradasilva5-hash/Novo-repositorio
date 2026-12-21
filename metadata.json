@@ -1,0 +1,6 @@
+{
+  "name": "NoctisRP",
+  "description": "Plataforma de RPG narrativo, roleplay e fanfics com IA usando arquitetura BYOK (OpenRouter, OpenAI, Gemini, DeepSeek, Claude e APIs customizadas), universos independentes, memória persistente e controle narrativo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

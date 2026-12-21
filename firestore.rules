@@ -1,0 +1,255 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOptString(data, field, maxLen) {
+      return !(field in data) || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptStringList(data, field, maxLen) {
+      return !(field in data) || (data[field] is list && data[field].size() <= maxLen && (data[field].size() == 0 || data[field][0] is string));
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    function isValidNarrativeStyle(style) {
+      return style in ['FIRST_PERSON', 'THIRD_PERSON', 'LITERARY', 'CINEMATIC', 'DIALOGUE'];
+    }
+
+    function isValidPreferences(data) {
+      return data.themeMode in ['DARK', 'LIGHT'] &&
+        data.accentPalette in ['VIOLET', 'INDIGO', 'CRIMSON', 'EMERALD', 'AMBER', 'CYAN'] &&
+        data.bubbleStyle in ['ROUNDED', 'GLASS', 'EDITORIAL', 'MINIMAL'] &&
+        data.chatFont in ['SANS', 'SERIF', 'DISPLAY'] &&
+        (data.fontSizeSp is int || data.fontSizeSp is float) && data.fontSizeSp >= 12 && data.fontSizeSp <= 24 &&
+        (data.lineSpacing is int || data.lineSpacing is float) && data.lineSpacing >= 1.0 && data.lineSpacing <= 2.2 &&
+        data.chatWidth in ['COMPACT', 'NORMAL', 'WIDE'] &&
+        data.autoScroll is bool &&
+        isOptString(data, 'defaultProviderId', 80) &&
+        isOptString(data, 'defaultModelId', 160) &&
+        isValidNarrativeStyle(data.defaultNarrativeStyle) &&
+        data.autoSummaryInterval is int && data.autoSummaryInterval >= 0 && data.autoSummaryInterval <= 100 &&
+        data.createdAt is timestamp &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCharacter(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        isOptString(data, 'tagline', 200) &&
+        isOptString(data, 'description', 4000) &&
+        isOptString(data, 'avatarEmoji', 16) &&
+        isOptString(data, 'avatarColor', 20) &&
+        isOptString(data, 'avatarUrl', 500) &&
+        isOptString(data, 'personality', 2000) &&
+        isOptString(data, 'temperament', 500) &&
+        isOptString(data, 'backstory', 6000) &&
+        isOptString(data, 'appearance', 2000) &&
+        isOptString(data, 'mannerisms', 2000) &&
+        isOptString(data, 'speechStyle', 1500) &&
+        isOptString(data, 'preferences', 2000) &&
+        isOptString(data, 'knowledge', 2000) &&
+        isOptString(data, 'limitations', 2000) &&
+        isOptString(data, 'systemInstructions', 4000) &&
+        isOptString(data, 'initialScenario', 3000) &&
+        isOptString(data, 'openingMessage', 4000) &&
+        isOptString(data, 'exampleDialogues', 4000) &&
+        isOptString(data, 'extraNotes', 4000) &&
+        isOptStringList(data, 'tags', 12) &&
+        data.archived is bool &&
+        data.createdAt is timestamp &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidUniverse(data) {
+      return data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+        isOptString(data, 'description', 4000) &&
+        isOptString(data, 'setting', 4000) &&
+        isOptString(data, 'rules', 5000) &&
+        isOptString(data, 'history', 6000) &&
+        isOptString(data, 'organizations', 4000) &&
+        isOptString(data, 'locations', 4000) &&
+        isOptString(data, 'events', 4000) &&
+        isOptString(data, 'continuityNotes', 4000) &&
+        isOptString(data, 'relationships', 5000) &&
+        isOptStringList(data, 'characterIds', 50) &&
+        isOptString(data, 'accentColor', 20) &&
+        data.archived is bool &&
+        data.createdAt is timestamp &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidConversation(data) {
+      return data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        isOptString(data, 'universeId', 128) &&
+        isOptStringList(data, 'characterIds', 20) &&
+        isOptString(data, 'userPersonaName', 80) &&
+        isOptString(data, 'userPersonaDesc', 2000) &&
+        isOptString(data, 'providerId', 80) &&
+        isOptString(data, 'modelId', 160) &&
+        isValidNarrativeStyle(data.narrativeStyle) &&
+        data.narratorEnabled is bool &&
+        data.multiCharMode in ['TURN_BASED', 'GROUP_SCENE', 'DIRECTOR'] &&
+        data.autonomyMode in ['STRICT', 'BALANCED'] &&
+        isOptStringList(data, 'userControlledNames', 15) &&
+        isOptStringList(data, 'aiControlledNames', 20) &&
+        isOptStringList(data, 'exclusiveUserControls', 10) &&
+        (data.temperature is int || data.temperature is float) && data.temperature >= 0.0 && data.temperature <= 2.0 &&
+        data.maxTokens is int && data.maxTokens >= 64 && data.maxTokens <= 16384 &&
+        (!( 'frequencyPenalty' in data ) || ((data.frequencyPenalty is int || data.frequencyPenalty is float) && data.frequencyPenalty >= 0.0 && data.frequencyPenalty <= 2.0)) &&
+        (!( 'repetitionPenalty' in data ) || ((data.repetitionPenalty is int || data.repetitionPenalty is float) && data.repetitionPenalty >= 0.5 && data.repetitionPenalty <= 2.0)) &&
+        (!( 'autoScroll' in data ) || data.autoScroll is bool) &&
+        isOptString(data, 'lastMessagePreview', 300) &&
+        data.messageCount is int && data.messageCount >= 0 &&
+        data.pinned is bool &&
+        data.archived is bool &&
+        data.createdAt is timestamp &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMessage(data) {
+      return data.role in ['USER', 'ASSISTANT', 'NARRATOR', 'SYSTEM'] &&
+        isOptString(data, 'senderName', 100) &&
+        isOptString(data, 'characterId', 128) &&
+        data.content is string && data.content.size() <= 24000 &&
+        isOptStringList(data, 'alternatives', 10) &&
+        data.activeAlternativeIndex is int && data.activeAlternativeIndex >= 0 && data.activeAlternativeIndex <= 10 &&
+        data.pinned is bool &&
+        isOptString(data, 'modelUsed', 160) &&
+        isOptString(data, 'providerUsed', 80) &&
+        (!( 'tokenEstimate' in data ) || (data.tokenEstimate is int && data.tokenEstimate >= 0)) &&
+        data.orderIndex is int && data.orderIndex >= 0 &&
+        data.interrupted is bool &&
+        isOptString(data, 'errorNote', 500) &&
+        data.createdAt is timestamp &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidMemory(data) {
+      return data.scopeType in ['UNIVERSE', 'CONVERSATION', 'CHARACTER'] &&
+        data.scopeId is string && data.scopeId.size() <= 128 &&
+        data.category in ['WORLD_CONTEXT', 'CHARACTER_PROFILE', 'RELATIONSHIPS', 'KEY_EVENTS', 'TIMELINE', 'DISCOVERIES', 'CURRENT_STATE', 'SUMMARY'] &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.content is string && data.content.size() <= 6000 &&
+        data.autoGenerated is bool &&
+        data.createdAt is timestamp &&
+        isValidTimestamp(data.updatedAt);
+    }
+
+    match /users/{userId}/preferences/{prefId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(prefId);
+      allow create: if isOwner(userId) && isValidId(prefId) &&
+        incoming().keys().hasAll(['themeMode', 'accentPalette', 'bubbleStyle', 'chatFont', 'fontSizeSp', 'lineSpacing', 'chatWidth', 'autoScroll', 'defaultNarrativeStyle', 'autoSummaryInterval', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['themeMode', 'accentPalette', 'bubbleStyle', 'chatFont', 'fontSizeSp', 'lineSpacing', 'chatWidth', 'autoScroll', 'defaultProviderId', 'defaultModelId', 'defaultNarrativeStyle', 'autoSummaryInterval', 'createdAt', 'updatedAt']) &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidPreferences(incoming());
+      allow update: if isOwner(userId) && isValidId(prefId) &&
+        isValidPreferences(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['themeMode', 'accentPalette', 'bubbleStyle', 'chatFont', 'fontSizeSp', 'lineSpacing', 'chatWidth', 'autoScroll', 'defaultProviderId', 'defaultModelId', 'defaultNarrativeStyle', 'autoSummaryInterval', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(prefId);
+    }
+
+    match /users/{userId}/characters/{characterId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(characterId);
+      allow create: if isOwner(userId) && isValidId(characterId) &&
+        incoming().keys().hasAll(['name', 'archived', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['name', 'tagline', 'description', 'avatarEmoji', 'avatarColor', 'avatarUrl', 'personality', 'temperament', 'backstory', 'appearance', 'mannerisms', 'speechStyle', 'preferences', 'knowledge', 'limitations', 'systemInstructions', 'initialScenario', 'openingMessage', 'exampleDialogues', 'extraNotes', 'tags', 'archived', 'createdAt', 'updatedAt']) &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidCharacter(incoming());
+      allow update: if isOwner(userId) && isValidId(characterId) &&
+        isValidCharacter(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'tagline', 'description', 'avatarEmoji', 'avatarColor', 'avatarUrl', 'personality', 'temperament', 'backstory', 'appearance', 'mannerisms', 'speechStyle', 'preferences', 'knowledge', 'limitations', 'systemInstructions', 'initialScenario', 'openingMessage', 'exampleDialogues', 'extraNotes', 'tags', 'archived', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(characterId);
+    }
+
+    match /users/{userId}/universes/{universeId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(universeId);
+      allow create: if isOwner(userId) && isValidId(universeId) &&
+        incoming().keys().hasAll(['name', 'archived', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['name', 'description', 'setting', 'rules', 'history', 'organizations', 'locations', 'events', 'continuityNotes', 'relationships', 'characterIds', 'accentColor', 'archived', 'createdAt', 'updatedAt']) &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidUniverse(incoming());
+      allow update: if isOwner(userId) && isValidId(universeId) &&
+        isValidUniverse(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'setting', 'rules', 'history', 'organizations', 'locations', 'events', 'continuityNotes', 'relationships', 'characterIds', 'accentColor', 'archived', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(universeId);
+    }
+
+    match /users/{userId}/conversations/{conversationId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(conversationId);
+      allow create: if isOwner(userId) && isValidId(conversationId) &&
+        incoming().keys().hasAll(['title', 'narrativeStyle', 'narratorEnabled', 'multiCharMode', 'autonomyMode', 'temperature', 'maxTokens', 'pinned', 'archived', 'messageCount', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['title', 'universeId', 'characterIds', 'userPersonaName', 'userPersonaDesc', 'providerId', 'modelId', 'narrativeStyle', 'narratorEnabled', 'multiCharMode', 'autonomyMode', 'userControlledNames', 'aiControlledNames', 'exclusiveUserControls', 'temperature', 'maxTokens', 'frequencyPenalty', 'repetitionPenalty', 'autoScroll', 'lastMessagePreview', 'messageCount', 'pinned', 'archived', 'createdAt', 'updatedAt']) &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidConversation(incoming());
+      allow update: if isOwner(userId) && isValidId(conversationId) &&
+        isValidConversation(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['title', 'universeId', 'characterIds', 'userPersonaName', 'userPersonaDesc', 'providerId', 'modelId', 'narrativeStyle', 'narratorEnabled', 'multiCharMode', 'autonomyMode', 'userControlledNames', 'aiControlledNames', 'exclusiveUserControls', 'temperature', 'maxTokens', 'frequencyPenalty', 'repetitionPenalty', 'autoScroll', 'lastMessagePreview', 'messageCount', 'pinned', 'archived', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(conversationId);
+
+      match /messages/{messageId} {
+        allow list: if isOwner(userId) && isValidId(conversationId);
+        allow get: if isOwner(userId) && isValidId(conversationId) && isValidId(messageId);
+        allow create: if isOwner(userId) && isValidId(conversationId) && isValidId(messageId) &&
+          incoming().keys().hasAll(['role', 'content', 'activeAlternativeIndex', 'pinned', 'orderIndex', 'interrupted', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['role', 'senderName', 'characterId', 'content', 'alternatives', 'activeAlternativeIndex', 'pinned', 'modelUsed', 'providerUsed', 'tokenEstimate', 'orderIndex', 'interrupted', 'errorNote', 'createdAt', 'updatedAt']) &&
+          isValidTimestamp(incoming().createdAt) &&
+          isValidMessage(incoming());
+        allow update: if isOwner(userId) && isValidId(conversationId) && isValidId(messageId) &&
+          isValidMessage(incoming()) &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['role', 'senderName', 'characterId', 'content', 'alternatives', 'activeAlternativeIndex', 'pinned', 'modelUsed', 'providerUsed', 'tokenEstimate', 'orderIndex', 'interrupted', 'errorNote', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(conversationId) && isValidId(messageId);
+      }
+    }
+
+    match /users/{userId}/memories/{memoryId} {
+      allow list: if isOwner(userId);
+      allow get: if isOwner(userId) && isValidId(memoryId);
+      allow create: if isOwner(userId) && isValidId(memoryId) &&
+        incoming().keys().hasAll(['scopeType', 'scopeId', 'category', 'title', 'content', 'autoGenerated', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['scopeType', 'scopeId', 'category', 'title', 'content', 'autoGenerated', 'createdAt', 'updatedAt']) &&
+        isValidTimestamp(incoming().createdAt) &&
+        isValidMemory(incoming());
+      allow update: if isOwner(userId) && isValidId(memoryId) &&
+        isValidMemory(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['scopeType', 'scopeId', 'category', 'title', 'content', 'autoGenerated', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(memoryId);
+    }
+  }
+}

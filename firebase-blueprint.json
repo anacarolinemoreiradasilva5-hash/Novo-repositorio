@@ -1,0 +1,179 @@
+{
+  "entities": {
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Per-user visual customization, default model metadata (never API keys), and chat defaults.",
+      "type": "object",
+      "properties": {
+        "themeMode": { "type": "string", "enum": ["DARK", "LIGHT"] },
+        "accentPalette": { "type": "string", "enum": ["VIOLET", "INDIGO", "CRIMSON", "EMERALD", "AMBER", "CYAN"] },
+        "bubbleStyle": { "type": "string", "enum": ["ROUNDED", "GLASS", "EDITORIAL", "MINIMAL"] },
+        "chatFont": { "type": "string", "enum": ["SANS", "SERIF", "DISPLAY"] },
+        "fontSizeSp": { "type": "number" },
+        "lineSpacing": { "type": "number" },
+        "chatWidth": { "type": "string", "enum": ["COMPACT", "NORMAL", "WIDE"] },
+        "autoScroll": { "type": "boolean" },
+        "defaultProviderId": { "type": "string" },
+        "defaultModelId": { "type": "string" },
+        "defaultNarrativeStyle": { "type": "string", "enum": ["FIRST_PERSON", "THIRD_PERSON", "LITERARY", "CINEMATIC", "DIALOGUE"] },
+        "autoSummaryInterval": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client sends FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client sends FieldValue.serverTimestamp()" }
+      },
+      "required": ["themeMode", "accentPalette", "bubbleStyle", "chatFont", "fontSizeSp", "lineSpacing", "chatWidth", "autoScroll", "defaultNarrativeStyle", "autoSummaryInterval", "createdAt", "updatedAt"]
+    },
+    "Character": {
+      "title": "Character",
+      "description": "Reusable RPG character profile isolated per user.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "tagline": { "type": "string" },
+        "description": { "type": "string" },
+        "avatarEmoji": { "type": "string" },
+        "avatarColor": { "type": "string" },
+        "avatarUrl": { "type": "string" },
+        "personality": { "type": "string" },
+        "temperament": { "type": "string" },
+        "backstory": { "type": "string" },
+        "appearance": { "type": "string" },
+        "mannerisms": { "type": "string" },
+        "speechStyle": { "type": "string" },
+        "preferences": { "type": "string" },
+        "knowledge": { "type": "string" },
+        "limitations": { "type": "string" },
+        "systemInstructions": { "type": "string" },
+        "initialScenario": { "type": "string" },
+        "openingMessage": { "type": "string" },
+        "exampleDialogues": { "type": "string" },
+        "extraNotes": { "type": "string" },
+        "tags": { "type": "array" },
+        "archived": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client sends FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client sends FieldValue.serverTimestamp()" }
+      },
+      "required": ["name", "archived", "createdAt", "updatedAt"]
+    },
+    "Universe": {
+      "title": "Universe",
+      "description": "Independent RPG universe/world bible with rules, lore, locations, and linked characters.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "setting": { "type": "string" },
+        "rules": { "type": "string" },
+        "history": { "type": "string" },
+        "organizations": { "type": "string" },
+        "locations": { "type": "string" },
+        "events": { "type": "string" },
+        "continuityNotes": { "type": "string" },
+        "relationships": { "type": "string" },
+        "characterIds": { "type": "array" },
+        "accentColor": { "type": "string" },
+        "archived": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client sends FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client sends FieldValue.serverTimestamp()" }
+      },
+      "required": ["name", "archived", "createdAt", "updatedAt"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "Persistent RPG conversation with model config, narrative style, and autonomy rules.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "universeId": { "type": "string" },
+        "characterIds": { "type": "array" },
+        "userPersonaName": { "type": "string" },
+        "userPersonaDesc": { "type": "string" },
+        "providerId": { "type": "string" },
+        "modelId": { "type": "string" },
+        "narrativeStyle": { "type": "string", "enum": ["FIRST_PERSON", "THIRD_PERSON", "LITERARY", "CINEMATIC", "DIALOGUE"] },
+        "narratorEnabled": { "type": "boolean" },
+        "multiCharMode": { "type": "string", "enum": ["TURN_BASED", "GROUP_SCENE", "DIRECTOR"] },
+        "autonomyMode": { "type": "string", "enum": ["STRICT", "BALANCED"] },
+        "userControlledNames": { "type": "array" },
+        "aiControlledNames": { "type": "array" },
+        "exclusiveUserControls": { "type": "array" },
+        "temperature": { "type": "number" },
+        "maxTokens": { "type": "integer" },
+        "frequencyPenalty": { "type": "number" },
+        "repetitionPenalty": { "type": "number" },
+        "autoScroll": { "type": "boolean" },
+        "lastMessagePreview": { "type": "string" },
+        "messageCount": { "type": "integer" },
+        "pinned": { "type": "boolean" },
+        "archived": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client sends FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client sends FieldValue.serverTimestamp()" }
+      },
+      "required": ["title", "narrativeStyle", "narratorEnabled", "multiCharMode", "autonomyMode", "temperature", "maxTokens", "pinned", "archived", "messageCount", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Message inside a conversation with version history alternatives and pin state.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["USER", "ASSISTANT", "NARRATOR", "SYSTEM"] },
+        "senderName": { "type": "string" },
+        "characterId": { "type": "string" },
+        "content": { "type": "string" },
+        "alternatives": { "type": "array" },
+        "activeAlternativeIndex": { "type": "integer" },
+        "pinned": { "type": "boolean" },
+        "modelUsed": { "type": "string" },
+        "providerUsed": { "type": "string" },
+        "tokenEstimate": { "type": "integer" },
+        "orderIndex": { "type": "integer" },
+        "interrupted": { "type": "boolean" },
+        "errorNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client sends FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client sends FieldValue.serverTimestamp()" }
+      },
+      "required": ["role", "content", "activeAlternativeIndex", "pinned", "orderIndex", "interrupted", "createdAt", "updatedAt"]
+    },
+    "MemoryEntry": {
+      "title": "MemoryEntry",
+      "description": "Scoped persistent memory entry isolated by universe, conversation, or character.",
+      "type": "object",
+      "properties": {
+        "scopeType": { "type": "string", "enum": ["UNIVERSE", "CONVERSATION", "CHARACTER"] },
+        "scopeId": { "type": "string" },
+        "category": { "type": "string", "enum": ["WORLD_CONTEXT", "CHARACTER_PROFILE", "RELATIONSHIPS", "KEY_EVENTS", "TIMELINE", "DISCOVERIES", "CURRENT_STATE", "SUMMARY"] },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "autoGenerated": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client sends FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client sends FieldValue.serverTimestamp()" }
+      },
+      "required": ["scopeType", "scopeId", "category", "title", "content", "autoGenerated", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/preferences/{prefId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "Per-user visual and generation preference documents (no API keys)."
+    },
+    "/users/{userId}/characters/{characterId}": {
+      "schema": { "$ref": "#/entities/Character" },
+      "description": "Per-user reusable RPG characters."
+    },
+    "/users/{userId}/universes/{universeId}": {
+      "schema": { "$ref": "#/entities/Universe" },
+      "description": "Per-user independent RPG universes and world bibles."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "Per-user RPG chat sessions with autonomy and model configs."
+    },
+    "/users/{userId}/conversations/{conversationId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages belonging to a user's conversation."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/MemoryEntry" },
+      "description": "Per-user persistent narrative memories scoped by universe, conversation, or character."
+    }
+  }
+}
